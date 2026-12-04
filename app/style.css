@@ -1,0 +1,80 @@
+:root{
+  --bg:#14110f; --card:#1f1b18; --card2:#2a2521; --ink:#f3ece2; --mute:#a89e92; --line:#3a332d;
+  --gold:#e8b04a; --red:#e2654f; --green:#5fbf8f; --blue:#6aa7e0;
+  --read:"Noto Naskh Arabic","Amiri","Traditional Arabic","Segoe UI",serif;
+  --ui:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:rgba(20,17,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center}
+.brand b{display:block;font-size:18px}.brand small{color:var(--mute);font-size:12px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-size:22px;font-weight:700;color:#1b1410}
+.streak{background:var(--card2);padding:6px 12px;border-radius:20px;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1a1613;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;background:none;border:0;padding:8px 0 10px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:20px}
+.tabs button.on{color:var(--gold)}
+h1{font-size:22px;margin:4px 0 12px}h2{font-size:18px;margin:22px 0 10px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:13px 18px;font-weight:700;background:var(--gold);color:#1b1410;font-size:15px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.block{width:100%}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:12px;background:var(--card2);color:var(--mute);margin:0 0 6px 6px}
+.pill.gold{background:rgba(232,176,74,.15);color:var(--gold)}
+
+/* book cover */
+.cover{width:64px;min-width:64px;height:92px;border-radius:6px 10px 10px 6px;padding:7px 6px;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:inset 4px 0 0 rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.4);font-size:9px;line-height:1.25;font-weight:700;overflow:hidden}
+.cover.big{width:96px;min-width:96px;height:138px;font-size:12px;padding:10px 8px}
+.cover i{font-style:normal;font-weight:400;opacity:.85;font-size:.85em}
+.bookrow{display:flex;gap:14px;align-items:center}
+.bookrow h3{margin:0 0 4px;font-size:16px}
+.bookrow .en{font-size:12px;color:var(--mute);direction:ltr;text-align:right}
+.prog{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog b{display:block;height:100%;background:var(--gold)}
+
+/* lesson reader */
+.reader{font-family:var(--read);font-size:19px;line-height:2}
+.reader p{margin:0 0 14px}
+.lesson-h{font-family:var(--ui);margin:6px 0 4px;font-size:24px;line-height:1.5}
+.box{border-radius:14px;padding:12px 14px;margin:14px 0;font-family:var(--ui);font-size:16px;line-height:1.85}
+.box b{display:block;font-size:13px;margin-bottom:4px;letter-spacing:.3px}
+.box.idea{background:rgba(232,176,74,.1);border-right:4px solid var(--gold)}
+.box.ex{background:rgba(106,167,224,.1);border-right:4px solid var(--blue)}
+.box.do{background:rgba(95,191,143,.1);border-right:4px solid var(--green)}
+.take{text-align:center;font-family:var(--read);font-size:21px;color:var(--gold);padding:18px 8px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:18px 0}
+textarea{width:100%;min-height:90px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:10px;resize:vertical}
+.done-badge{background:rgba(95,191,143,.15);color:var(--green);text-align:center;padding:12px;border-radius:12px;font-weight:700}
+
+/* survey */
+.q{font-size:17px;line-height:1.8;margin:8px 0 18px;min-height:90px}
+.scale{display:flex;flex-direction:column;gap:8px}
+.scale button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:right;font-size:15px}
+.scale button.sel{border-color:var(--gold);background:rgba(232,176,74,.12)}
+.qprog{display:flex;gap:3px;margin-bottom:14px}.qprog i{flex:1;height:4px;border-radius:2px;background:var(--card2)}.qprog i.on{background:var(--gold)}
+
+/* profile bars */
+.dim{margin:12px 0}
+.dim .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.bar{height:10px;border-radius:6px;background:var(--card2);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:6px}
+.hero{background:linear-gradient(160deg,#2b2016,#1f1b18 60%);}
+.back{background:none;border:0;color:var(--mute);padding:0 0 10px;font-size:14px}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.sw{position:relative;width:50px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--card2);border-radius:20px;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:.2s}
+.sw input:checked+i{background:var(--gold)}
+.sw input:checked+i::after{right:25px;background:#1b1410}
+input[type=time]{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:8px 10px;color-scheme:dark}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:var(--card2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#upd .btn{padding:9px 14px;font-size:13px;flex:none}
+.note{border-right:3px solid var(--gold);padding:4px 12px 4px 0;margin:10px 0;white-space:pre-wrap;line-height:1.8}
