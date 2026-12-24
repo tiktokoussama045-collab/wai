@@ -379,6 +379,13 @@ const aaSheet = () => { const p = S.prefs; return `<div class="sh-h"><b>إعدا
   <div class="mute small" style="margin-top:14px">نوع الخط</div>
   <div class="themes">${[["naskh", "نسخ (كتاب)"], ["sans", "عادي"]].map(([k, t]) => `<button class="th ${p.font === k ? "on" : ""}" data-font="${k}">${t}</button>`).join("")}</div>`; };
 
+// shown once, when the last unread lesson of a book is marked as read
+const finishSheet = b => `<div class="sh-h"><b>🏆 مبروك! كمّلتي ${isTopic(b) ? "الموضوع" : "الكتاب"}</b><button class="x" data-act="close-sheet">✕</button></div>
+  <div class="sh-scroll"><div class="fin">${cover(b)}<h3>${esc(b.title)}</h3><div class="mute small">${b.lessons.length} دروس · 🔥 ${streakNow()} أيام</div></div>
+  <div class="mute small">الخلاصة ديالك:</div>
+  ${b.lessons.map(l => `<div class="note">${esc(l.takeaway)}</div>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-go="discover">اختار كتاب آخر</button><button class="btn ghost" data-act="close-sheet">سد</button></div>`;
+
 /* ---------- router ---------- */
 let cur = ["today"];
 const TAB = { today: "today", discover: "discover", mylib: "mylib", quotes: "quotes", profile: "profile", survey: "profile", book: "discover", lesson: null };
@@ -458,7 +465,9 @@ document.addEventListener("click", e => {
     if (a === "qprev") { qi--; return go("survey", null, false); }
     if (a === "home") return go("today");
     if (a === "lib") { S.lib[d.id] ? delete S.lib[d.id] : (S.lib[d.id] = day()); save(); return rerender(); }
-    if (a === "done") { markDone(d.key); saveNote(); go("lesson", d.key, false, true); return toast("✅ مبروك! سجّلنا القراءة"); }
+    if (a === "done") { markDone(d.key); saveNote(); go("lesson", d.key, false, true);
+      const fb = lessonOf(d.key).b; if (bookProg(fb) === fb.lessons.length) return sheet(finishSheet(fb));
+      return toast("✅ مبروك! سجّلنا القراءة"); }
     if (a === "more") { S.today = { date: day(), key: nextLesson(S.today && S.today.key) }; save(); return go("lesson", S.today.key); }
     if (a === "aa") return sheet(aaSheet());
     if (a === "close-sheet") return closeSheet();
