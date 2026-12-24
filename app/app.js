@@ -40,7 +40,7 @@ function ranked() {
     (b.dims || []).forEach((d, k) => s += (100 - (sc[d] ?? 50)) * ([1, .7, .5, .35][k] || .3));
     const dims = b.dims || [];
     const weakest = dims.slice().sort((x, y) => (sc[x] ?? 50) - (sc[y] ?? 50))[0];
-    const catW = b.cat === "eq" ? 1 : b.cat === "psych" ? .85 : .5;
+    const catW = b.cat === "eq" ? 1 : b.cat === "history" ? .5 : .85;
     return { b, s: S.scores ? s * catW / Math.max(1, dims.length) ** .3 : -order, weakest };
   }).sort((x, y) => y.s - x.s);
 }
@@ -71,6 +71,9 @@ function markDone(key) {
   save(); scheduleReminders();
 }
 function streakNow() { const t = day(), y = day(new Date(Date.now() - 864e5)); return (S.streak.last === t || S.streak.last === y) ? S.streak.n : 0; }
+const isTopic = b => b.kind === "topic";
+const yr = b => b.year ? " · " + b.year : "";
+const qBy = (b, i) => (b.qby && b.qby[i]) || b.author; // topics quote several thinkers
 const allQuotes = () => BOOKS.flatMap(b => (b.quotes || []).map((q, i) => ({ q, b, id: b.id + "#" + i })));
 
 /* ---------- daily reminder (native only) ---------- */
@@ -136,7 +139,7 @@ const tile = (b, sub) => `<div class="tile" data-book="${b.id}">${cover(b)}<div 
 const shelf = (title, books, more, sub) => books.length ? `<div class="shelf-h"><h2>${title}</h2>${more ? `<button class="link" ${more}>عرض الكل ←</button>` : ""}</div>
   <div class="shelf">${books.map(b => tile(b, sub && sub(b))).join("")}</div>` : "";
 const row = (b, extra = "") => `<div class="card bookrow" data-book="${b.id}">${cover(b)}
-  <div style="flex:1;min-width:0"><h3>${esc(b.title)}</h3><div class="en">${esc(b.en)}</div><div class="mute small">${esc(b.author)} · ${b.year}</div>
+  <div style="flex:1;min-width:0"><h3>${esc(b.title)}</h3><div class="en">${esc(b.en)}</div><div class="mute small">${esc(b.author)}${yr(b)}</div>
   ${extra}${progBar(b)}<div class="mute small" style="margin-top:4px">${bookProg(b)}/${b.lessons.length} دروس · ${bookMin(b)} دقيقة</div></div></div>`;
 const inProgress = () => BOOKS.filter(b => bookProg(b) > 0 && bookProg(b) < b.lessons.length);
 const nextOf = b => { const i = b.lessons.findIndex((_, k) => !S.done[b.id + ":" + k]); return b.id + ":" + (i < 0 ? 0 : i); };
@@ -180,7 +183,7 @@ V.today = () => {
     <div class="card qcard" data-book="${qd.b.id}">
       <div class="mute small">💬 اقتباس اليوم</div>
       <p class="qtext">«${esc(qd.q)}»</p>
-      <div class="qfoot"><span class="mute small">— ${esc(qd.b.title)}</span>
+      <div class="qfoot"><span class="mute small">— ${esc(qBy(qd.b, +qd.id.split("#")[1]))}، ${esc(qd.b.title)}</span>
         <button class="heart ${S.favQ[qd.id] ? "on" : ""}" data-fav="${qd.id}">${S.favQ[qd.id] ? "♥" : "♡"}</button></div>
     </div>
     ${!S.remind ? remindCard() : ""}
@@ -197,14 +200,14 @@ V.discover = () => {
   if (q) {
     const bs = BOOKS.filter(b => (b.title + b.en + b.author).toLowerCase().includes(q));
     const ls = BOOKS.flatMap(b => b.lessons.map((l, i) => ({ b, l, i }))).filter(x => (x.l.t + x.l.idea).toLowerCase().includes(q)).slice(0, 20);
-    body = (bs.length ? `<h2>كتب (${bs.length})</h2>` + bs.map(b => row(b)).join("") : "") +
+    body = (bs.length ? `<h2>كتب ومواضيع (${bs.length})</h2>` + bs.map(b => row(b)).join("") : "") +
       (ls.length ? `<h2>دروس (${ls.length})</h2>` + ls.map(x => `<div class="card" data-open="${x.b.id}:${x.i}"><b>${esc(x.l.t)}</b>
         <div class="mute small">${esc(x.b.title)} · الدرس ${x.i + 1}</div></div>`).join("") : "") ||
       `<div class="empty">ما لقينا والو لـ«${esc(disc.q)}»</div>`;
   } else if (disc.cat) {
     const c = CATS[disc.cat], bs = BOOKS.filter(b => b.cat === disc.cat);
     body = `<div class="card cat-hero"><div style="font-size:34px">${c.icon}</div><h2 style="margin:6px 0">${c.ar}</h2>
-      <p class="mute small" style="margin:0;line-height:1.8">${c.desc}</p><div class="mute small" style="margin-top:6px">${bs.length} كتب</div></div>
+      <p class="mute small" style="margin:0;line-height:1.8">${c.desc}</p><div class="mute small" style="margin-top:6px">${bs.length} ${bs.every(isTopic) ? "مواضيع" : "كتب"}</div></div>
       <div class="grid">${bs.map(b => tile(b)).join("")}</div>`;
   } else {
     body = Object.entries(CATS).map(([k, c]) => {
@@ -212,7 +215,7 @@ V.discover = () => {
       return shelf(`${c.icon} ${c.ar} <span class="mute small">(${bs.length})</span>`, bs, `data-cat="${k}"`);
     }).join("");
   }
-  return `<h1>اكتشف</h1><p class="mute small" style="margin-top:-6px">${BOOKS.length} كتاب · ${BOOKS.reduce((n, b) => n + b.lessons.length, 0)} درس · ${Object.keys(CATS).length} تصنيفات</p>
+  return `<h1>اكتشف</h1><p class="mute small" style="margin-top:-6px">${BOOKS.filter(b => !isTopic(b)).length} كتاب · ${BOOKS.filter(isTopic).length} مواضيع · ${BOOKS.reduce((n, b) => n + b.lessons.length, 0)} درس · ${Object.keys(CATS).length} تصنيفات</p>
     ${search}${chips}<div id="dres">${body}</div>`;
 };
 
@@ -233,12 +236,12 @@ let bookTab = "about";
 V.book = id => {
   const b = book(id), p = bookProg(b), c = CATS[b.cat] || {};
   const myHl = b.lessons.flatMap((_, i) => (S.hl[b.id + ":" + i] || []).map(t => ({ t, i })));
-  const tabs = { about: "عن الكتاب", toc: `الفهرس (${b.lessons.length})`, quotes: `اقتباسات (${(b.quotes || []).length + myHl.length})` };
+  const tabs = { about: isTopic(b) ? "عن الموضوع" : "عن الكتاب", toc: `الفهرس (${b.lessons.length})`, quotes: `اقتباسات (${(b.quotes || []).length + myHl.length})` };
   let content = "";
   if (bookTab === "about") content = `<p class="about">${esc(b.why)}</p>
-      <div class="facts"><div><b>${b.lessons.length}</b><span>دروس</span></div><div><b>${bookMin(b)}</b><span>دقيقة</span></div><div><b>${b.year}</b><span>سنة النشر</span></div></div>
+      <div class="facts"><div><b>${b.lessons.length}</b><span>دروس</span></div><div><b>${bookMin(b)}</b><span>دقيقة</span></div>${b.year ? `<div><b>${b.year}</b><span>سنة النشر</span></div>` : `<div><b>💡</b><span>موضوع</span></div>`}</div>
       <p class="mute small">المحاور: ${(b.dims || []).map(d => `<span class="pill">${DIMS[d].icon} ${DIMS[d].ar}</span>`).join("") || "—"}</p>
-      <p class="mute small" style="line-height:1.8">📝 الدروس شروحات مبسّطة بالعربية لأفكار الكتاب الأساسية، وليست ترجمة للكتاب كاملاً.</p>`;
+      <p class="mute small" style="line-height:1.8">📝 ${isTopic(b) ? "هذا موضوع وليس كتاباً: دروس مبسّطة تجمع أفكار أكثر من مفكّر." : "الدروس شروحات مبسّطة بالعربية لأفكار الكتاب الأساسية، وليست نصّ الكتاب كاملاً."}</p>`;
   if (bookTab === "toc") content = b.lessons.map((l, i) => { const k = b.id + ":" + i; return `<div class="card toc" data-open="${k}">
       <span class="num ${S.done[k] ? "ok" : ""}">${S.done[k] ? "✓" : i + 1}</span><div><b>${esc(l.t)}</b>
       <p class="mute small" style="margin:4px 0 0;line-height:1.7">${esc(l.idea)}</p><span class="mute small">⏱ ${readMin(l)} د</span></div></div>`; }).join("");
@@ -249,7 +252,7 @@ V.book = id => {
     <div class="bookhead">${cover(b, "xl")}
       <div><span class="pill">${c.icon || ""} ${c.ar || ""}</span>
       <h1 style="margin:6px 0 4px;font-size:21px;line-height:1.5">${esc(b.title)}</h1>
-      <div class="en">${esc(b.en)}</div><div class="mute small">${esc(b.author)} · ${b.year}</div>
+      <div class="en">${esc(b.en)}</div><div class="mute small">${esc(b.author)}${yr(b)}</div>
       ${p ? `${progBar(b)}<div class="mute small" style="margin-top:4px">${Math.round(p / b.lessons.length * 100)}% مقروء</div>` : ""}</div></div>
     <div class="row" style="margin:14px 0">
       <button class="btn" data-open="${nextOf(b)}">${p ? (p === b.lessons.length ? "↺ عاود من الأول" : "📖 تابع القراءة") : "📖 ابدا القراءة"}</button>
@@ -260,7 +263,7 @@ V.book = id => {
 
 const qCard = (q, b, id, showBook) => `<div class="card qcard">
   <p class="qtext">«${esc(q)}»</p>
-  <div class="qfoot"><span class="mute small" ${showBook ? `data-book="${b.id}"` : ""}>— ${esc(b.author)}${showBook ? "، " + esc(b.title) : ""}</span>
+  <div class="qfoot"><span class="mute small" ${showBook ? `data-book="${b.id}"` : ""}>— ${esc(qBy(b, +id.split("#")[1]))}${showBook ? "، " + esc(b.title) : ""}</span>
   <button class="heart ${S.favQ[id] ? "on" : ""}" data-fav="${id}">${S.favQ[id] ? "♥" : "♡"}</button></div></div>`;
 
 V.lesson = key => {
@@ -270,7 +273,7 @@ V.lesson = key => {
   const mark = html => { hls.forEach(h => { const e = esc(h); const at = html.indexOf(e); if (at >= 0) html = html.slice(0, at) + "<mark>" + e + "</mark>" + html.slice(at + e.length); }); return html; };
   const paras = l.body.split("\n\n").map(p => `<p>${mark(esc(p)).replace(/\n/g, "<br>")}</p>`);
   const qs = b.quotes || [];
-  if (qs.length) paras.splice(Math.min(2, paras.length), 0, `<div class="inq">💬 <span>«${esc(qs[i % qs.length])}»</span><small>— ${esc(b.author)}</small></div>`);
+  if (qs.length) paras.splice(Math.min(2, paras.length), 0, `<div class="inq">💬 <span>«${esc(qs[i % qs.length])}»</span><small>— ${esc(qBy(b, i % qs.length))}</small></div>`);
   return `<div class="rbar"><button class="back" data-book="${b.id}">→</button><div class="rbar-t">${esc(b.title)}</div>
       <button class="iconbtn" data-act="quotes-sheet" title="اقتباسات">💬</button><button class="iconbtn" data-act="aa" title="إعدادات القراءة">Aa</button></div>
     <div class="rprog"><b style="width:${(i + (done ? 1 : 0)) / b.lessons.length * 100}%"></b></div>
@@ -289,7 +292,7 @@ V.lesson = key => {
     ${done ? `<div class="done-badge">✅ قريتي هاد الدرس</div>` : `<button class="btn block" data-act="done" data-key="${key}">✔️ قريت — سجّل</button>`}
     <div class="row" style="margin-top:10px">
       ${prev ? `<button class="btn ghost" data-open="${prev}">→ السابق</button>` : ""}
-      ${next ? `<button class="btn ghost" data-open="${next}">الموالي ←</button>` : `<button class="btn ghost" data-book="${b.id}">🏁 صفحة الكتاب</button>`}</div>
+      ${next ? `<button class="btn ghost" data-open="${next}">الموالي ←</button>` : `<button class="btn ghost" data-book="${b.id}">🏁 ${isTopic(b) ? "صفحة الموضوع" : "صفحة الكتاب"}</button>`}</div>
     </div>`;
 };
 
