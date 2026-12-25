@@ -340,7 +340,7 @@ V.profile = () => {
   const read = Object.keys(S.done).length, fin = BOOKS.filter(b => bookProg(b) === b.lessons.length).length;
   const hlN = Object.values(S.hl).reduce((n, a) => n + a.length, 0);
   const stats = `<div class="facts card"><div><b>${read}</b><span>درس مقروء</span></div><div><b>${fin}</b><span>كتاب كامل</span></div><div><b>${streakNow()}</b><span>🔥 أيام</span></div><div><b>${hlN}</b><span>تظليل</span></div></div>`;
-  const tail = `${remindCard()}
+  const tail = `<button class="btn ghost block" data-act="week" style="margin-bottom:14px">🗓️ مراجعة الأسبوع (${weekKeys().length})</button>${remindCard()}
     <p class="mute small" style="text-align:center;opacity:.6;margin-top:16px">الإصدار ${esc(window.WAI_VERSION || "")}</p>`;
   if (!S.scores) return `<h1>ملفي</h1>${stats}<div class="empty"><p style="font-size:40px">🧭</p><p>ما درتيش الاستبيان مازال.</p><button class="btn" data-act="survey">ابدا الاستبيان</button></div>${tail}`;
   const dims = Object.keys(DIMS).sort((a, b) => S.scores[a] - S.scores[b]);
@@ -380,6 +380,11 @@ const aaSheet = () => { const p = S.prefs; return `<div class="sh-h"><b>إعدا
   <div class="themes">${[["naskh", "نسخ (كتاب)"], ["sans", "عادي"]].map(([k, t]) => `<button class="th ${p.font === k ? "on" : ""}" data-font="${k}">${t}</button>`).join("")}</div>`; };
 
 // shown once, when the last unread lesson of a book is marked as read
+// lessons read in the last 7 days (S.done stores the day each lesson was read)
+const weekKeys = () => { const from = day(new Date(Date.now() - 6 * 864e5)); return Object.keys(S.done).filter(k => S.done[k] >= from && lessonOf(k)).sort((a, b) => S.done[a] < S.done[b] ? 1 : -1); };
+const weekSheet = () => { const ks = weekKeys(); return `<div class="sh-h"><b>🗓️ مراجعة الأسبوع</b><button class="x" data-act="close-sheet">✕</button></div>
+  <div class="sh-scroll">${ks.length ? `<p class="mute small" style="margin-top:0">الدروس فآخر 7 أيام: ${ks.length}. ورك على أي درس باش تعاود تقراه.</p>` + ks.map(k => { const { b, l } = lessonOf(k);
+    return `<div class="note" data-open="${k}">💡 ${esc(l.takeaway)}<div class="mute small">${esc(l.t)} · ${esc(b.title)}</div></div>`; }).join("") : `<div class="empty">ما قريتي حتى درس هاد الأسبوع. درس واحد اليوم كافي باش تبدا 🌱</div>`}</div>`; };
 const finishSheet = b => `<div class="sh-h"><b>🏆 مبروك! كمّلتي ${isTopic(b) ? "الموضوع" : "الكتاب"}</b><button class="x" data-act="close-sheet">✕</button></div>
   <div class="sh-scroll"><div class="fin">${cover(b)}<h3>${esc(b.title)}</h3><div class="mute small">${b.lessons.length} دروس · 🔥 ${streakNow()} أيام</div></div>
   <div class="mute small">الخلاصة ديالك:</div>
@@ -470,6 +475,7 @@ document.addEventListener("click", e => {
       return toast("✅ مبروك! سجّلنا القراءة"); }
     if (a === "more") { S.today = { date: day(), key: nextLesson(S.today && S.today.key) }; save(); return go("lesson", S.today.key); }
     if (a === "aa") return sheet(aaSheet());
+    if (a === "week") return sheet(weekSheet());
     if (a === "close-sheet") return closeSheet();
     if (a === "quotes-sheet") { const { b } = lessonOf(cur[1]); const my = b.lessons.flatMap((_, i) => S.hl[b.id + ":" + i] || []);
       return sheet(`<div class="sh-h"><b>💬 اقتباسات: ${esc(b.title)}</b><button class="x" data-act="close-sheet">✕</button></div>
