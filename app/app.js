@@ -341,6 +341,7 @@ V.profile = () => {
   const hlN = Object.values(S.hl).reduce((n, a) => n + a.length, 0);
   const stats = `<div class="facts card"><div><b>${read}</b><span>درس مقروء</span></div><div><b>${fin}</b><span>كتاب كامل</span></div><div><b>${streakNow()}</b><span>🔥 أيام</span></div><div><b>${hlN}</b><span>تظليل</span></div></div>`;
   const tail = `<button class="btn ghost block" data-act="week" style="margin-bottom:14px">🗓️ مراجعة الأسبوع (${weekKeys().length})</button>${remindCard()}
+    <button class="btn ghost block" data-act="update" style="margin-top:14px">🔄 قلّب على تحديث</button>
     <p class="mute small" style="text-align:center;opacity:.6;margin-top:16px">الإصدار ${esc(window.WAI_VERSION || "")}</p>`;
   if (!S.scores) return `<h1>ملفي</h1>${stats}<div class="empty"><p style="font-size:40px">🧭</p><p>ما درتيش الاستبيان مازال.</p><button class="btn" data-act="survey">ابدا الاستبيان</button></div>${tail}`;
   const dims = Object.keys(DIMS).sort((a, b) => S.scores[a] - S.scores[b]);
@@ -441,6 +442,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-go],[data-open],[data-book],[data-act],[data-ans],[data-cat],[data-fav],[data-lib],[data-btab],[data-qtab],[data-qcat],[data-delhl],[data-fs],[data-theme],[data-font],[data-back]");
   if (!t) return;
   const d = t.dataset;
+  if (d.act === "update") return checkUpdate(true);
   if (d.fav) { e.stopPropagation(); S.favQ[d.fav] ? delete S.favQ[d.fav] : (S.favQ[d.fav] = day()); save(); return rerender(); }
   if (d.fs) { S.prefs.fs = Math.max(0, Math.min(FS.length - 1, S.prefs.fs + +d.fs)); save(); applyPrefs(); return sheet(aaSheet()); }
   if (d.theme) { S.prefs.theme = d.theme; save(); applyPrefs(); return sheet(aaSheet()); }
@@ -509,19 +511,33 @@ function banner(html) {
   if (!el) { el = document.createElement("div"); el.id = "upd"; document.body.appendChild(el); }
   el.innerHTML = html; return el;
 }
-async function checkUpdate() {
-  if (!Up || !window.WAI_UPDATE_URL) return;
+const APK_URL = (window.WAI_UPDATE_URL || "") + "Wai.apk";
+const noUpd = () => { const el = $("#upd"); if (el) el.remove(); };
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+// manual = the user pressed the button in the profile page, so always show a result
+async function checkUpdate(manual) {
+  if (!window.WAI_UPDATE_URL) return;
+  if (!Up) { if (manual) location.reload(); return; } // web: sw.js is network-first
+  let v;
+  if (manual) banner("<span>⏳ كنقلّبو على تحديث…</span>");
   try {
-    const r = await fetch(WAI_UPDATE_URL + "version.json?t=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) return;
-    const v = await r.json();
-    if (!newer(v.version, WAI_VERSION)) return;
+    const r = await within(fetch(WAI_UPDATE_URL + "version.json?t=" + Date.now(), { cache: "no-store" }), 15000);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    v = await r.json();
+  } catch (e) {
+    if (manual) { banner(`<span>⚠️ ما قدرناش نوصلو للإنترنت (${esc(e.message || e)})</span>`); setTimeout(noUpd, 5000); }
+    return;
+  }
+  if (!newer(v.version, WAI_VERSION)) { if (manual) { banner(`<span>✅ عندك آخر نسخة (${esc(WAI_VERSION)})</span>`); setTimeout(noUpd, 3500); } return; }
+  try {
     banner(`<span>⬇️ جارٍ تحميل التحديث ${esc(v.version)}…</span>`);
-    const b = await Up.download({ url: WAI_UPDATE_URL + v.file, version: v.version });
+    const b = await within(Up.download({ url: WAI_UPDATE_URL + v.file, version: v.version }), 90000);
     await Up.next({ id: b.id });
     const el = banner(`<span>✨ تحديث جديد ${esc(v.version)}${v.notes ? ": " + esc(v.notes) : ""}</span><button class="btn">تطبيق الآن</button>`);
     el.querySelector("button").onclick = () => Up.set({ id: b.id });
-  } catch (e) { const el = $("#upd"); if (el) el.remove(); }
+  } catch (e) { // the full APK always carries the latest content
+    banner(`<span>⚠️ التحديث ${esc(v.version)} ما تحمّلش (${esc(e.message || e)})</span><a class="btn" href="${APK_URL}">حمّل APK</a>`);
+  }
 }
 if (Up) { Up.notifyAppReady(); setTimeout(checkUpdate, 1500); }
 
