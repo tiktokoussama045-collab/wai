@@ -401,6 +401,7 @@ function go(name, arg, push = true, keepScroll) {
   if (name === "book" && cur[0] !== "book") bookTab = "about";
   cur = [name, arg];
   view.innerHTML = V[name](arg);
+  if (!keepScroll) { view.classList.remove("vin"); void view.offsetWidth; view.classList.add("vin"); } // soft fade between pages
   document.body.classList.toggle("reading", name === "lesson");
   document.querySelectorAll(".tabs button").forEach(t => t.classList.toggle("on", t.dataset.go === TAB[name]));
   $("#streak").textContent = "🔥 " + streakNow();

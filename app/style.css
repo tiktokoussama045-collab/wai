@@ -165,4 +165,6 @@ input[type=time]{background:var(--card2);border:1px solid var(--line);border-rad
 /* book finished sheet */
 .fin{text-align:center;margin-bottom:14px}.fin .cover{margin:0 auto 10px;animation:finin .5s cubic-bezier(.2,1.6,.4,1)}.fin h3{margin:0 0 4px}
 @keyframes finin{from{transform:scale(.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.fin .cover{animation:none}}
+.vin{animation:vin .2s ease-out}
+@keyframes vin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fin .cover,.vin{animation:none}}
