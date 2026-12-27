@@ -336,10 +336,20 @@ V.survey = () => {
     </div>`;
 };
 
+// reading calendar: last 12 weeks, one square per day (Monday first), darker = more lessons
+const heatmap = () => {
+  const cnt = {}; Object.keys(S.done).forEach(k => cnt[S.done[k]] = (cnt[S.done[k]] || 0) + 1);
+  const t = new Date(); t.setHours(12, 0, 0, 0);
+  const n = 77 + (t.getDay() + 6) % 7 + 1;
+  const cells = Array.from({ length: n }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - (n - 1 - i)); const k = day(d); return `<i class="h${Math.min(3, cnt[k] || 0)}" title="${k}"></i>`; }).join("");
+  const min = weekKeys().reduce((m, k) => m + readMin(lessonOf(k).l), 0);
+  return `<div class="card"><div class="lbl heat-h"><b>📅 أيام القراءة</b><span class="mute small">${min} دقيقة فآخر 7 أيام</span></div><div class="heat">${cells}</div><p class="mute small" style="margin:10px 0 0">آخر 12 أسبوع. كل مربع نهار، وكلما كان لونو أقوى راك قريتي أكثر.</p></div>`;
+};
+
 V.profile = () => {
   const read = Object.keys(S.done).length, fin = BOOKS.filter(b => bookProg(b) === b.lessons.length).length;
   const hlN = Object.values(S.hl).reduce((n, a) => n + a.length, 0);
-  const stats = `<div class="facts card"><div><b>${read}</b><span>درس مقروء</span></div><div><b>${fin}</b><span>كتاب كامل</span></div><div><b>${streakNow()}</b><span>🔥 أيام</span></div><div><b>${hlN}</b><span>تظليل</span></div></div>`;
+  const stats = `<div class="facts card"><div><b>${read}</b><span>درس مقروء</span></div><div><b>${fin}</b><span>كتاب كامل</span></div><div><b>${streakNow()}</b><span>🔥 أيام</span></div><div><b>${hlN}</b><span>تظليل</span></div></div>${heatmap()}`;
   const tail = `<button class="btn ghost block" data-act="week" style="margin-bottom:14px">🗓️ مراجعة الأسبوع (${weekKeys().length})</button>${remindCard()}
     <button class="btn ghost block" data-act="update" style="margin-top:14px">🔄 قلّب على تحديث</button>
     <p class="mute small" style="text-align:center;opacity:.6;margin-top:16px">الإصدار ${esc(window.WAI_VERSION || "")}</p>`;
