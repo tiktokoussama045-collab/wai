@@ -1,3 +1,3 @@
 // Bumped by tools/release.ps1 - do not edit by hand.
-window.WAI_VERSION = "1.6.0";
+window.WAI_VERSION = "1.7.0";
 window.WAI_UPDATE_URL = "https://tiktokoussama045-collab.github.io/wai/";

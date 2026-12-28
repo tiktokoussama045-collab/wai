@@ -266,6 +266,18 @@ const qCard = (q, b, id, showBook) => `<div class="card qcard">
   <div class="qfoot"><span class="mute small" ${showBook ? `data-book="${b.id}"` : ""}>— ${esc(qBy(b, +id.split("#")[1]))}${showBook ? "، " + esc(b.title) : ""}</span>
   <button class="heart ${S.favQ[id] ? "on" : ""}" data-fav="${id}">${S.favQ[id] ? "♥" : "♡"}</button></div></div>`;
 
+// optional check-up at the end of a lesson: l.quiz = [{ q, o: [3 options], a: index of the right one }]
+const quizCard = l => !l.quiz ? "" : `<div class="card quiz"><b>🧩 شنو بقا فبالك؟</b>${l.quiz.map(x => `<div class="qz"><p>${esc(x.q)}</p>
+  ${x.o.map((o, k) => `<button data-quiz="${k === x.a ? 1 : 0}">${esc(o)}</button>`).join("")}</div>`).join("")}<p class="mute small qz-res" aria-live="polite"></p></div>`;
+function answerQuiz(t) { // no re-render: keeps the scroll position and the note being typed
+  const box = t.closest(".qz"), card = t.closest(".quiz");
+  box.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.quiz === "1") { b.classList.add("ok"); b.textContent = "✓ " + b.textContent; } });
+  if (t.dataset.quiz !== "1") { t.classList.add("no"); t.textContent = "✕ " + t.textContent; } else box.classList.add("right");
+  const n = card.querySelectorAll(".qz").length;
+  if (card.querySelectorAll(".qz button.ok").length === n) { const r = card.querySelectorAll(".qz.right").length;
+    card.querySelector(".qz-res").textContent = `${r} من ${n} · ${r === n ? "👏 ممتاز!" : "رجع شوف الفكرة الفوق، ما كاين مشكل."}`; }
+}
+
 V.lesson = key => {
   const { b, i, l } = lessonOf(key), done = !!S.done[key];
   const next = i + 1 < b.lessons.length ? b.id + ":" + (i + 1) : null, prev = i > 0 ? b.id + ":" + (i - 1) : null;
@@ -286,6 +298,7 @@ V.lesson = key => {
     <div class="box do"><b>🎯 تمرين اليوم</b>${mark(esc(l.exercise))}</div>
     ${l.note ? `<div class="box warn"><b>🤍 ملاحظة</b>${esc(l.note)}</div>` : ""}
     <div class="take">«${esc(l.takeaway)}»</div>
+    ${quizCard(l)}
     <p class="mute small" style="text-align:center">✨ حدّد أي جملة فالنص باش تظلّلها وتحفظها فالاقتباسات</p>
     <div class="card"><b class="small">✍️ شنو غادي تطبق؟ (اختياري)</b>
       <textarea id="note" placeholder="كتب ملاحظتك ولا كيفاش غادي تطبق هاد الفكرة...">${esc(S.notes[key] || "")}</textarea></div>
@@ -450,9 +463,10 @@ function toast(t) { const el = document.createElement("div"); el.className = "to
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-open],[data-book],[data-act],[data-ans],[data-cat],[data-fav],[data-lib],[data-btab],[data-qtab],[data-qcat],[data-delhl],[data-fs],[data-theme],[data-font],[data-back]");
+  const t = e.target.closest("[data-go],[data-open],[data-book],[data-act],[data-ans],[data-cat],[data-fav],[data-lib],[data-btab],[data-qtab],[data-qcat],[data-delhl],[data-fs],[data-theme],[data-font],[data-back],[data-quiz]");
   if (!t) return;
   const d = t.dataset;
+  if (d.quiz != null) return answerQuiz(t);
   if (d.act === "update") return checkUpdate(true);
   if (d.fav) { e.stopPropagation(); S.favQ[d.fav] ? delete S.favQ[d.fav] : (S.favQ[d.fav] = day()); save(); return rerender(); }
   if (d.fs) { S.prefs.fs = Math.max(0, Math.min(FS.length - 1, S.prefs.fs + +d.fs)); save(); applyPrefs(); return sheet(aaSheet()); }
