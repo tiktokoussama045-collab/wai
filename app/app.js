@@ -207,7 +207,7 @@ V.discover = () => {
   } else if (disc.cat) {
     const c = CATS[disc.cat], bs = BOOKS.filter(b => b.cat === disc.cat);
     body = `<div class="card cat-hero"><div style="font-size:34px">${c.icon}</div><h2 style="margin:6px 0">${c.ar}</h2>
-      <p class="mute small" style="margin:0;line-height:1.8">${c.desc}</p><div class="mute small" style="margin-top:6px">${bs.length} ${bs.every(isTopic) ? "مواضيع" : "كتب"}</div></div>
+      <p class="mute small" style="margin:0;line-height:1.8">${c.desc}</p><div class="mute small" style="margin-top:6px">${bs.length === 1 ? "كتاب واحد" : bs.length + (bs.every(isTopic) ? " مواضيع" : " كتب")}</div></div>
       <div class="grid">${bs.map(b => tile(b)).join("")}</div>`;
   } else {
     body = Object.entries(CATS).map(([k, c]) => {
@@ -239,7 +239,7 @@ V.book = id => {
   const tabs = { about: isTopic(b) ? "عن الموضوع" : "عن الكتاب", toc: `الفهرس (${b.lessons.length})`, quotes: `اقتباسات (${(b.quotes || []).length + myHl.length})` };
   let content = "";
   if (bookTab === "about") content = `<p class="about">${esc(b.why)}</p>
-      <div class="facts"><div><b>${b.lessons.length}</b><span>دروس</span></div><div><b>${bookMin(b)}</b><span>دقيقة</span></div>${b.year ? `<div><b>${b.year}</b><span>سنة النشر</span></div>` : `<div><b>💡</b><span>موضوع</span></div>`}</div>
+      <div class="facts"><div><b>${b.lessons.length}</b><span>دروس</span></div><div><b>${bookMin(b)}</b><span>دقيقة</span></div>${b.year ? `<div><b>${b.year}</b><span>${typeof b.year === "string" ? "زمن الكتابة" : "سنة النشر"}</span></div>` : `<div><b>💡</b><span>موضوع</span></div>`}</div>
       <p class="mute small">المحاور: ${(b.dims || []).map(d => `<span class="pill">${DIMS[d].icon} ${DIMS[d].ar}</span>`).join("") || "—"}</p>
       <p class="mute small" style="line-height:1.8">📝 ${isTopic(b) ? "هذا موضوع وليس كتاباً: دروس مبسّطة تجمع أفكار أكثر من مفكّر." : "الدروس شروحات مبسّطة بالعربية لأفكار الكتاب الأساسية، وليست نصّ الكتاب كاملاً."}</p>`;
   if (bookTab === "toc") content = b.lessons.map((l, i) => { const k = b.id + ":" + i; return `<div class="card toc" data-open="${k}">
